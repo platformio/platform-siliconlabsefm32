@@ -3,12 +3,14 @@
 
 $name?="efm32wg_stk3800"
 
-# Show warnings and errors of the simulator, but not its start messages
-logLevel 2
-
 using sysbus
 mach create $name
 machine LoadPlatformDescription @platforms/boards/silabs/stk3800.repl
+
+# Fewer start messages. Do not set the level for everything: PlatformIO waits for the
+# message "GDB server with all CPUs started" before it starts to debug
+logLevel 2 sysbus
+logLevel 2 sysbus.cpu
 
 # The crystal of the board. Without this line, time in the simulator is too fast
 nvic Frequency 48000000
