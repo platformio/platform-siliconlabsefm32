@@ -39,6 +39,11 @@ class Siliconlabsefm32Platform(PlatformBase):
             if not IS_WINDOWS:
                 self.packages["tool-gperf"]["optional"] = False
 
+        if board and variables.get(
+            "upload_protocol", self.board_config(board).get("upload.protocol", "")
+        ) == "renode":
+            self.packages["tool-renode"]["type"] = "uploader"
+
         return super().configure_default_packages(variables, targets)
 
     def get_boards(self, id_=None):
@@ -87,6 +92,26 @@ class Siliconlabsefm32Platform(PlatformBase):
                     },
                     "onboard": link in debug.get("onboard_tools", [])
                 }
+
+        # Renode, only for boards with a machine script in "misc/renode"
+        if debug.get("renode_machine") and "renode" not in debug["tools"]:
+            renode_script = os.path.join(
+                self.get_dir(), "misc", "renode", debug.get("renode_machine"))
+            debug["tools"]["renode"] = {
+                "server": {
+                    "package": "tool-renode",
+                    "executable": "bin/renode",
+                    "arguments": [
+                        "--plain",
+                        "--disable-xwt",
+                        "-P", "-1",
+                        # Renode needs a backslash before a space in a path
+                        "-e", "include @%s" % renode_script.replace(" ", "\\ "),
+                        "-e", "machine StartGdbServer 3333 True"
+                    ],
+                    "ready_pattern": "GDB server with all CPUs started on port"
+                }
+            }
 
         board.manifest["debug"] = debug
         return board

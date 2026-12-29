@@ -9,6 +9,7 @@
     "onboard_tools": [
       "jlink"
     ],
+    "renode_machine": "efm32wg_stk3800.resc",
     "svd_path": "EFM32WG990F256.svd"
   },
   "frameworks": [

@@ -1,0 +1,26 @@
+:name: Silicon Labs EFM32WG-STK3800 Wonder Gecko
+:description: Prints the serial port of the USB cable (UART0) in the terminal.
+
+$name?="efm32wg_stk3800"
+
+# Show warnings and errors of the simulator, but not its start messages
+logLevel 2
+
+using sysbus
+mach create $name
+machine LoadPlatformDescription @platforms/boards/silabs/stk3800.repl
+
+# The crystal of the board. Without this line, time in the simulator is too fast
+nvic Frequency 48000000
+
+# Registers that the model does not have. Firmware uses them at start, so do not report them
+sysbus SilenceRange <0x400C0000 0x400> # MSC, flash controller
+sysbus SilenceRange <0x400C8000 0x2C> # CMU, clocks; the model has only the status at 0x2C
+sysbus SilenceRange <0x400C8030 0x3D0>
+logLevel 3 sysbus.nvic
+logLevel 3 sysbus.gpioPort
+logLevel 3 sysbus.deviceInformation
+
+logLevel 1 sysbus.uart0
+showAnalyzer "serial" sysbus.uart0 Antmicro.Renode.Analyzers.LoggingUartAnalyzer
+serial TimestampFormat Virtual
